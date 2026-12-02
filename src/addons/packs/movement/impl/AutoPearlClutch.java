@@ -247,8 +247,11 @@ public class AutoPearlClutch extends Module {
                 && mc.theWorld.getBlockState(pos.up(2)).getBlock().getMaterial() == Material.air;
     }
 
+    // EnumFacing.HORIZONTALS is private in 1.8.9, so addons can't compile against it
+    private static final EnumFacing[] HORIZONTAL_FACINGS = {EnumFacing.NORTH, EnumFacing.EAST, EnumFacing.SOUTH, EnumFacing.WEST};
+
     private boolean inset(BlockPos pos) {
-        for (EnumFacing f : EnumFacing.HORIZONTALS)
+        for (EnumFacing f : HORIZONTAL_FACINGS)
             if (!mc.theWorld.getBlockState(pos.offset(f)).getBlock().getMaterial().isSolid()) return false;
         return true;
     }
