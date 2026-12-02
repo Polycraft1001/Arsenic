@@ -46,6 +46,7 @@ public class Extension extends Module {
 
     public final DoubleProperty blocks = new DoubleProperty("Blocks", new DoubleValue(1, 6, 3, 1));
     public final DoubleProperty fov = new DoubleProperty("FOV", new DoubleValue(10, 90, 30, 1));
+    public final BooleanProperty horizontalOnly = new BooleanProperty("Horizontal Only", true);
     public final RangeProperty rotationSpeed = new RangeProperty("Rotation Speed", new RangeValue(20, 180, 70, 100, 1));
     public final BooleanProperty smoothing = new BooleanProperty("Smooth Rotation", true);
     public final RangeProperty delay = new RangeProperty("Place Delay", new RangeValue(0, 250, 50, 90, 5));
@@ -154,7 +155,10 @@ public class Extension extends Module {
         BlockPos bestSupport = null;
         EnumFacing bestFace = null;
         float[] bestAim = null;
-        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = -4; dy <= 0; dy++) {
+        boolean flat = horizontalOnly.getValue();
+        // Horizontal Only: only the layer right under the feet, so it never builds down or stacks a pillar
+        int dyMin = flat ? -1 : -4, dyMax = flat ? -1 : 0;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) for (int dy = dyMin; dy <= dyMax; dy++) {
             BlockPos cell = base.add(dx, dy, dz);
             if (cell.getY() >= feetY) continue;
             if (!mc.theWorld.getBlockState(cell).getBlock().getMaterial().isReplaceable()) continue;
@@ -164,6 +168,7 @@ public class Extension extends Module {
             if (angle > halfFov || angle >= best) continue;
             for (EnumFacing side : EnumFacing.values()) {
                 if (side == EnumFacing.UP) continue;              // do not click the underside of a block above the cell
+                if (flat && side == EnumFacing.DOWN) continue;    // do not click the top of a block below (would stack vertically)
                 BlockPos sup = cell.offset(side);
                 if (mc.theWorld.getBlockState(sup).getBlock().getMaterial().isReplaceable()) continue;
                 EnumFacing clickFace = side.getOpposite();
