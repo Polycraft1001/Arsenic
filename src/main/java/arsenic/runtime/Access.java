@@ -118,6 +118,14 @@ public final class Access {
             }
         }
 
+        public boolean getBoolean(Object owner) {
+            try {
+                return field.getBoolean(owner);
+            } catch (IllegalAccessException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+
         public void setBoolean(Object owner, boolean value) {
             try {
                 field.setBoolean(owner, value);

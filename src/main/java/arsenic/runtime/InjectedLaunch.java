@@ -8,6 +8,7 @@ import arsenic.utils.render.capture.SilentView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.client.audio.SoundManager;
 import net.minecraft.client.resources.FileResourcePack;
 import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.resources.IResourcePack;
@@ -194,6 +195,34 @@ public final class InjectedLaunch {
                 Access.method(SimpleReloadableResourceManager.class, "reloadResourcePack", IResourcePack.class);
         static final Access.MethodRef ON_RESOURCE_MANAGER_RELOAD =
                 Access.method(SoundHandler.class, "onResourceManagerReload", IResourceManager.class);
+        static final Access.FieldRef SND_MANAGER = Access.field(SoundHandler.class, "sndManager");
+        static final Access.FieldRef SOUND_ENGINE_LOADED = Access.field(SoundManager.class, "loaded");
+    }
+
+    /** Longest the sound reload waits for a sound engine that is still starting up. */
+    private static final long SOUND_ENGINE_WAIT_MS = 3000;
+
+    /**
+     * Reloads the sounds so the client's sounds.json is read, but not while the sound engine is still starting.
+     * A reload unloads the engine and starts a new one; when it overlaps the game's (or Lunar Client's) own start-up,
+     * two engines are set up at once and OpenAL can fail with an UnsatisfiedLinkError in alGetSourcei. So this waits
+     * (at most {@link #SOUND_ENGINE_WAIT_MS}) until the engine has finished loading. If the engine's state cannot be
+     * read, it reloads at once, as before.
+     */
+    private static void reloadSounds(Minecraft mc, Object resources) {
+        Object handler = Names.GET_SOUND_HANDLER.invoke(mc);
+        try {
+            Object soundManager = Names.SND_MANAGER.get(handler);
+            long deadline = System.currentTimeMillis() + SOUND_ENGINE_WAIT_MS;
+            while (soundManager != null && !Names.SOUND_ENGINE_LOADED.getBoolean(soundManager)
+                    && System.currentTimeMillis() < deadline)
+                Thread.sleep(25);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (Throwable ignored) {
+            // the engine's state is not readable in this game: reload without waiting
+        }
+        Names.ON_RESOURCE_MANAGER_RELOAD.invoke(handler, resources);
     }
 
     private static Minecraft minecraft() {
@@ -218,7 +247,7 @@ public final class InjectedLaunch {
         if (Names.RELOAD_RESOURCE_PACK.accepts(resources)) {
             Names.RELOAD_RESOURCE_PACK.invoke(resources, pack);
             // sounds.json is only read on a reload
-            Names.ON_RESOURCE_MANAGER_RELOAD.invoke(Names.GET_SOUND_HANDLER.invoke(mc), resources);
+            reloadSounds(mc, resources);
         } else {
             // another resource manager (Ornithe OSL on OneClient): a full reload picks the pack up from the default packs
             Access.method(Minecraft.class, "refreshResources").invoke(mc);
