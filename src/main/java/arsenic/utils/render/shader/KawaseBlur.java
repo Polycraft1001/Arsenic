@@ -112,11 +112,11 @@ public class KawaseBlur {
         kawaseUp.setUniformf("offset", offset, offset);
         kawaseUp.setUniformi("inTexture", 0);
         kawaseUp.setUniformi("check", mask ? 1 : 0);
-        kawaseUp.setUniformi("textureToCheck", 16);
+        kawaseUp.setUniformi("textureToCheck", mask ? 15 : 0);
         kawaseUp.setUniformf("halfpixel", 1.0f / lastBuffer.framebufferWidth, 1.0f / lastBuffer.framebufferHeight);
         kawaseUp.setUniformf("iResolution", lastBuffer.framebufferWidth, lastBuffer.framebufferHeight);
         if (mask)
-            RenderUtils.bindTextureOnUnit(16, stencilFrameBufferTexture);
+            RenderUtils.bindTextureOnUnit(15, stencilFrameBufferTexture);
         RenderUtils.bindTexture(framebufferList.get(1).framebufferTexture);
         if (full)
             ShaderUtil.drawQuads(mc.displayWidth, mc.displayHeight);
@@ -151,6 +151,7 @@ public class KawaseBlur {
         shader.setUniformf("offset", offset, offset);
         shader.setUniformi("inTexture", 0);
         shader.setUniformi("check", 0);
+        shader.setUniformi("textureToCheck", 0);
         shader.setUniformf("halfpixel", 1.0f / framebuffer.framebufferWidth, 1.0f / framebuffer.framebufferHeight);
         shader.setUniformf("iResolution", framebuffer.framebufferWidth, framebuffer.framebufferHeight);
         if (full)

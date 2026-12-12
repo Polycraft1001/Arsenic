@@ -77,10 +77,10 @@ public class KawaseBloom {
         kawaseUp.setUniformf("offset", offset, offset);
         kawaseUp.setUniformi("inTexture", 0);
         kawaseUp.setUniformi("check", 1);
-        kawaseUp.setUniformi("textureToCheck", 16);
+        kawaseUp.setUniformi("textureToCheck", 15);
         kawaseUp.setUniformf("halfpixel", 1.0f / lastBuffer.framebufferWidth, 1.0f / lastBuffer.framebufferHeight);
         kawaseUp.setUniformf("iResolution", lastBuffer.framebufferWidth, lastBuffer.framebufferHeight);
-        RenderUtils.bindTextureOnUnit(16, framebufferTexture);
+        RenderUtils.bindTextureOnUnit(15, framebufferTexture);
         RenderUtils.bindTexture(framebufferList.get(1).framebufferTexture);
         ShaderUtil.drawQuads();
         kawaseUp.unload();
@@ -105,6 +105,7 @@ public class KawaseBloom {
         shader.setUniformf("offset", offset, offset);
         shader.setUniformi("inTexture", 0);
         shader.setUniformi("check", 0);
+        shader.setUniformi("textureToCheck", 0);
         shader.setUniformf("halfpixel", 1.0f / framebuffer.framebufferWidth, 1.0f / framebuffer.framebufferHeight);
         shader.setUniformf("iResolution", framebuffer.framebufferWidth, framebuffer.framebufferHeight);
         ShaderUtil.drawQuads();

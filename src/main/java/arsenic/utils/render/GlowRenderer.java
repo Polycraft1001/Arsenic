@@ -228,7 +228,7 @@ public final class GlowRenderer {
             }
 
             setupGlow(radius, texelX, texelY, 0f, 1f, strength, outlineOnly);
-            RenderUtils.bindTextureOnUnit(16, maskBuffer.framebufferTexture);
+            RenderUtils.bindTextureOnUnit(15, maskBuffer.framebufferTexture);
             RenderUtils.bindTexture(blurBuffer.framebufferTexture);
             ShaderUtil.drawQuads();
             glowShader.unload();
@@ -241,7 +241,7 @@ public final class GlowRenderer {
                            float dirX, float dirY, float exposure, boolean avoid) {
         glowShader.init();
         glowShader.setUniformi("textureIn", 0);
-        glowShader.setUniformi("textureToCheck", 16);
+        glowShader.setUniformi("textureToCheck", 15);
         glowShader.setUniformi("avoidTexture", avoid ? 1 : 0);
         glowShader.setUniformf("texelSize", texelX, texelY);
         glowShader.setUniformf("direction", dirX, dirY);
@@ -309,7 +309,7 @@ public final class GlowRenderer {
 
     private void end2D(int previousBuffer) {
         GL20.glUseProgram(previousProgram);
-        RenderUtils.bindTextureOnUnit(16, 0);
+        RenderUtils.bindTextureOnUnit(15, 0);
         GlStateManager.bindTexture(0);
 
         GL11.glMatrixMode(GL11.GL_PROJECTION);
